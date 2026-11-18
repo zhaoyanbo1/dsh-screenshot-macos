@@ -1,0 +1,16 @@
+# ============================================================================
+# dsh-screenshot-macos —— DSH bundle patch（挂载声明）
+# ============================================================================
+# 一行 insert 同时挂载插件的两个半边：
+#   - Host：package.json "main" → index.js
+#     （同源 HTTP 路由 /dsh-screenshot-macos/*：截屏、图片、状态、诊断日志）
+#   - Client：package.json "dsh.client" → exports["./client"] → client.js
+#     （输入框工具行左侧的截图按钮 + 两种模式的菜单）
+#
+# Native 一侧（ScreenCaptureKit 框选器）随包放在 native/dsh-snip.swift，
+# 首次使用时由 Host 半边用 swiftc 编译到 ~/Library/Caches/dsh-screenshot-macos/。
+# ============================================================================
+
+- insert:
+    - id: dsh-screenshot-macos
+      name: dsh-screenshot-macos

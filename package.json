@@ -1,0 +1,79 @@
+{
+  "name": "dsh-screenshot-macos",
+  "version": "0.1.0",
+  "description": "Screenshot button for the DeepSeek Harness composer: drag-select a screen region and the image lands in the draft as an attachment, with hide-window and keep-window modes. 输入框截图：框选屏幕区域直接插入对话框。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "native",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "screenshot",
+    "screen-capture",
+    "snip",
+    "macos"
+  ],
+  "author": {
+    "name": "zhaoyanbo1",
+    "url": "https://github.com/zhaoyanbo1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhaoyanbo1/dsh-screenshot-macos.git"
+  },
+  "homepage": "https://github.com/zhaoyanbo1/dsh-screenshot-macos#readme",
+  "bugs": {
+    "url": "https://github.com/zhaoyanbo1/dsh-screenshot-macos/issues"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.3 <0.3.0-0"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "darwin"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js",
+    "market:index": "node scripts/market-index.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

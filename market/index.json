@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Screenshot",
+    "zh": "对话框截图"
+  },
+  "description": {
+    "en": "A macOS region-capture plugin for the DeepSeek Harness composer.",
+    "zh": "面向 DeepSeek Harness 对话框的 macOS 框选截图插件。"
+  },
+  "metadata": {
+    "categories": {
+      "ui": {
+        "title": {
+          "en": "Interface",
+          "zh": "界面"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-screenshot-macos",
+      "title": {
+        "en": "Composer screenshot",
+        "zh": "对话框截图"
+      },
+      "description": {
+        "en": "Adds a screenshot button to the composer tool row: drag-select any part of the screen and the image lands in the draft as an attachment. Two modes: hide this window while capturing, or keep it visible.",
+        "zh": "在对话框工具行加入截图按钮：框选屏幕区域后，图片直接作为附件插入对话。支持「截屏时隐藏当前窗口」与「保持窗口可见」两种模式。"
+      },
+      "icon": "./icon.svg",
+      "author": "zhaoyanbo1",
+      "homepage": "https://github.com/zhaoyanbo1/dsh-screenshot-macos#readme",
+      "repository": {
+        "url": "https://github.com/zhaoyanbo1/dsh-screenshot-macos"
+      },
+      "metadata": {
+        "category": "ui",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "dsh-bundle",
+          "deepseek-harness",
+          "screenshot",
+          "screen-capture",
+          "snip",
+          "macos"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1794966585,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.3 <0.3.0-0"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Composer screenshot",
+    "description": "Adds a screenshot button to the composer tool row: drag-select any part of the screen and the image lands in the draft as an attachment. Two modes: hide this window while capturing, or keep it visible.",
+    "detail": "docs/DETAIL.md"
+  }
+}
