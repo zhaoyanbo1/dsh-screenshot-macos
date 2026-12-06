@@ -57,6 +57,10 @@ The repository ships a format-1 index at `https://raw.githubusercontent.com/zhao
 
 Point **Add plugin → Install a third-party plugin** at the absolute path of a clone; edits load after a restart, which is the fastest loop while developing.
 
+### Why dsh.so shows "L4 sandbox failed"
+
+`package.json` declares `dsh.bundle.platforms: ["darwin"]`, so DSH itself refuses the install on a non-macOS host with `unsupported-platform`. dsh.so's L4 check runs the install inside a Windows sandbox, so it records a failed install for this plugin every time; its L1–L3 archive checks pass, and installing on a Mac works normally. Dropping the declaration would turn L4 green by letting Windows and Linux hosts install a bundle that cannot run there, so it stays declared.
+
 ## Usage
 
 The button sits in the composer tool row, to the right of **+**. Click it to capture with the current mode; click the small arrow or right-click the button to switch modes.
