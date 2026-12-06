@@ -8,12 +8,20 @@
  *   MARKET_PUBLISH_TIMESTAMP=1789000000 node scripts/market-index.mjs
  *
  * The script keeps earlier version entries, replaces the entry for the current
- * package version, and sorts versions by descending SemVer precedence. Publish
- * this file (the `pages` workflow publishes it together with icon.svg) before
- * announcing a release.
+ * package version, and sorts versions by descending SemVer precedence.
+ *
+ * By default every version installs from a pinned Git commit of this repository,
+ * so the index works without publishing to npm:
+ *   git add -A && git commit -m "..." && git push
+ *   node scripts/market-index.mjs            # pins the pushed HEAD
+ *   git add market/index.json && git commit -m "chore: market index" && git push
+ *
+ * Set MARKET_COMMIT=<sha> to pin another commit, and pass --npm to emit npm
+ * sources instead once the package is published to a registry.
  */
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -61,10 +69,15 @@ function compareVersions(left, right) {
   return 0
 }
 
+const repositoryUrl = manifest.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')
+const useNpm = process.argv.includes('--npm')
+const commit = process.env.MARKET_COMMIT ?? execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim()
+if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`MARKET_COMMIT must be a full 40-hex commit, got ${commit}`)
+
 const current = {
   version: manifest.version,
   publishTimestamp: timestamp,
-  source: { type: 'npm' },
+  source: useNpm ? { type: 'npm' } : { type: 'git', url: repositoryUrl, commit },
   engines: manifest.engines?.dsh === undefined ? {} : { dsh: manifest.engines.dsh },
 }
 
@@ -90,8 +103,8 @@ const index = {
       name: manifest.name,
       title: { en: localeEn.meta.title, zh: localeZh.meta.title },
       description: { en: localeEn.meta.description, zh: localeZh.meta.description },
-      // Relative to this index once published: the pages workflow copies icon.svg next to it.
-      icon: './icon.svg',
+      // Absolute, so the index works from raw.githubusercontent.com without copying icon.svg beside it.
+      icon: `${repositoryUrl.replace('github.com', 'raw.githubusercontent.com')}/main/icon.svg`,
       author: manifest.author?.name ?? 'zhaoyanbo1',
       homepage: manifest.homepage,
       repository: { url: manifest.repository.url.replace(/^git\+/, '').replace(/\.git$/, '') },
@@ -113,7 +126,7 @@ console.log(`wrote market/index.json (${manifest.name}@${manifest.version}, ${ve
 // Validate with DSH's own parser when it is reachable (normally via DSH_INSTALL_DIR).
 try {
   const { parseMarketIndex } = await import('@deepseek-ai/dsh-plugin-market-index')
-  parseMarketIndex(index, 'https://zhaoyanbo1.github.io/dsh-screenshot-macos/index.json')
+  parseMarketIndex(index, process.env.MARKET_INDEX_URL ?? 'https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/market/index.json')
   console.log('validated with @deepseek-ai/dsh-plugin-market-index')
 } catch (error) {
   if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error

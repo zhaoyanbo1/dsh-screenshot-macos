@@ -1,8 +1,9 @@
 # dsh-screenshot-macos
 
-[![ci](https://github.com/zhaoyanbo1/dsh-screenshot-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaoyanbo1/dsh-screenshot-macos/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/dsh-screenshot-macos?color=4D6BFE)](https://www.npmjs.com/package/dsh-screenshot-macos)
 [![license](https://img.shields.io/badge/license-MIT-4D6BFE)](LICENSE)
+[![dsh](https://img.shields.io/badge/dsh-0.2.2--rc.3%2B-4D6BFE)](https://github.com/deepseek-ai/deepseek-harness)
+
+> Not on npm: install from the Git spec (`github:zhaoyanbo1/dsh-screenshot-macos`), or add this repository's plugin index in **Plugins → Discover**. Typing the bare package name will 404.
 
 A screenshot button for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) composer on macOS: drag-select any region of the screen and the image lands in the draft as an attachment, ready to send with your message.
 
@@ -20,37 +21,41 @@ Pasting a screenshot into an agent conversation is a normal part of asking a que
 
 ## Install
 
-Requirements: **macOS 14 or newer**, **DeepSeek Harness 0.2.2-rc.3 or newer**, and the **Xcode Command Line Tools** (or Xcode) so the helper can be compiled on first use:
+Requirements: **macOS 14 or newer**, **DeepSeek Harness 0.2.2-rc.3 or newer with a graphical client** (the button lives in the composer tool row, so the TUI has nowhere to put it), and the **Xcode Command Line Tools** (or Xcode) so the helper can be compiled on first use:
 
 ```sh
 xcode-select --install
 ```
 
-### From the Plugins page (recommended)
+### Pick the profile you actually run
+
+`dsh plugin --profile <name>` installs into one DSH profile directory. The package is **not published to npm**, so every command below installs from the Git spec. Pick the row matching your client:
+
+| You use | Profile | Install command |
+| --- | --- | --- |
+| **DSH Desktop** (the macOS app) | `desktop` | `dsh plugin --profile desktop add github:zhaoyanbo1/dsh-screenshot-macos` |
+| **dsh web** (browser) | `web` | `dsh plugin --profile web add github:zhaoyanbo1/dsh-screenshot-macos` |
+| **TUI** (`dsh` in a terminal) | — | Not supported: without a composer tool row there is no button. |
+
+Marketplace listings print one profile as a default — dsh.so shows the web command and dshsea defaults to a TUI snippet. Neither is a different plugin: only the profile directory differs, and TUI has no composer tool row, so ignore the TUI snippet and use the row for the client you actually run (the macOS app is `desktop`).
+
+### From the Plugins page
 
 1. Open **Plugins** in the DSH sidebar.
 2. Choose **Add plugin** → **Install a third-party plugin**.
-3. Enter `dsh-screenshot-macos` and confirm with **Install**.
+3. Enter `github:zhaoyanbo1/dsh-screenshot-macos` and confirm with **Install**.
 4. Restart DeepSeek Harness if the page asks for it.
 5. On the first capture, allow **Screen Recording** for DeepSeek Harness when macOS asks.
 
 The bundle is enabled on install. If the button does not appear, check that the plugin is switched on in **Plugins → Installed** and restart.
 
-### From the command line
+### From the plugin market
 
-```sh
-dsh plugin --profile desktop add dsh-screenshot-macos
-```
+The repository ships a format-1 index at `https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/market/index.json`. Add it in **Plugins → Discover → Add index source**, then install and update from Discover. Versions install from a pinned Git commit of this repository, so no npm account is involved.
 
-`dsh plugin` forwards to pnpm inside the profile; enable the bundle on the **Plugins** page afterwards, then restart.
+### From a local clone
 
-### From GitHub
-
-```sh
-dsh plugin --profile desktop add git+https://github.com/zhaoyanbo1/dsh-screenshot-macos.git
-```
-
-Or point **Add plugin → Install a third-party plugin** at a local clone of this repository (the path form is useful for development, since your edits load directly).
+Point **Add plugin → Install a third-party plugin** at the absolute path of a clone; edits load after a restart, which is the fastest loop while developing.
 
 ## Usage
 
@@ -120,17 +125,17 @@ Debug helpers, both opt-in:
 - Start DSH with `DSH_SCREENSHOT_DEBUG=1` to let `POST /dsh-screenshot-macos/capture` accept a `debugRect` (`{x, y, width, height}`) and skip the interactive selection.
 - With the web console open, `window.__dshScreenshot.run('hide' | 'keep')` re-runs a capture and `.report()` posts client diagnostics to the Host log.
 
-CI compiles the Swift helper on `macos-26` and runs the manifest checks on every push.
-
 ## Plugin markets
 
 This repository publishes a format-1 DSH plugin index:
 
 ```
-https://zhaoyanbo1.github.io/dsh-screenshot-macos/index.json
+https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/market/index.json
 ```
 
-Add it in **Plugins → Discover → Add index source** to install and update from Discover. The package is also prepared for the community [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) catalog.
+Add it in **Plugins → Discover → Add index source**, then install and update from Discover. Each version installs from a pinned commit of this repository (`git+https://github.com/zhaoyanbo1/dsh-screenshot-macos.git#<sha>`), so publishing means pushing to GitHub — no npm account and no GitHub Pages site is involved. After pushing the code a release should pin, run `node scripts/market-index.mjs` and commit `market/index.json`.
+
+The package is also prepared for the community [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) catalog.
 
 ## License
 

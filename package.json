@@ -18,11 +18,13 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
+    "market",
     "icon.svg",
     "native",
     "README.md",
     "README.zh.md",
-    "LICENSE"
+    "LICENSE",
+    "screenshots.json"
   ],
   "icon": "./icon.svg",
   "keywords": [

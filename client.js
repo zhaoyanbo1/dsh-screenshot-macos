@@ -308,10 +308,15 @@ window.__ModuleLoader__.load({
 
       const conversation = service('conversation');
       const sessions = service('sessions');
-      const binding = sessions !== undefined && typeof sessions?.binding === 'function' ? sessions.binding(sessionId) : undefined;
-      if (binding === undefined) throw new Error('no-session');
+      const binding = typeof sessionId === 'string' && sessionId !== '' && sessions !== undefined && typeof sessions?.binding === 'function'
+        ? sessions.binding(sessionId)
+        : undefined;
+      if (binding === undefined) {
+        // 拿不到会话不再直接判死：跳过草稿管线，退化成 @ 路径文本（见函数末尾）。
+        reportDiag({ stage: 'insert', note: 'no-session', path: typeof payload.path === 'string' ? payload.path : null });
+      }
 
-      if (conversation !== undefined && typeof conversation?.createDrafts === 'function') {
+      if (binding !== undefined && conversation !== undefined && typeof conversation?.createDrafts === 'function') {
         const drafts = conversation.createDrafts(sessionId, [file], true);
         const ids = Array.isArray(drafts) ? drafts.map((draft) => draft?.id).filter((id) => typeof id === 'string') : [];
         const attached =
@@ -333,11 +338,18 @@ window.__ModuleLoader__.load({
       }
 
       if (inputActions !== undefined && typeof inputActions.insertText === 'function' && typeof payload.path === 'string') {
-        inputActions.insertText(`@${payload.path} `);
-        reportDiag({ stage: 'insert', via: 'mention', ok: true, path: payload.path });
-        return 'mention';
+        // insertText(text, span) 必须带 TokenSpan：只传文本时输入框会读 span.draftRev 抛 TypeError。
+        const span = typeof inputActions.captureInsertion === 'function' ? inputActions.captureInsertion() : undefined;
+        if (span !== undefined && span !== null) {
+          const inserted = inputActions.insertText(`@${payload.path} `, span);
+          if (inserted === true) {
+            reportDiag({ stage: 'insert', via: 'mention', ok: true, path: payload.path });
+            return 'mention';
+          }
+        }
       }
-      throw new Error('insert-unavailable');
+      // 两条路都断了：把落盘路径带回文案，至少让用户能手动引用。
+      throw new Error(typeof payload.path === 'string' ? `insert-unavailable: ${payload.path}` : 'insert-unavailable');
     }
 
     /* ---------------------------------------------------------------- *
@@ -351,6 +363,7 @@ window.__ModuleLoader__.load({
      */
     function ScreenshotButton(props) {
       const inputActions = props?.inputActions;
+      // sessionId 由 register 的 inject(sessionId) 平铺进来；槽位自身的 render props 里没有它。
       const sessionId = props?.sessionId;
       const t = props?.t ?? ((key) => key);
 
@@ -679,6 +692,9 @@ window.__ModuleLoader__.load({
             order: 20,
             locale: NS,
             label: () => t('button.title'),
+            // scope:'session' 的住客只能靠 inject 拿到 sessionId：InputBar 渲染该槽位时
+            // 传的是空对象（skeleton/InputBar.tsx:534），props.sessionId 恒为 undefined。
+            inject: (sessionId) => ({ sessionId: typeof sessionId === 'string' ? sessionId : undefined }),
           },
           (props) => ScreenshotButton({ ...props, t }),
         ),

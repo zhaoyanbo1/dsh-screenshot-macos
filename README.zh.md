@@ -1,8 +1,9 @@
 # dsh-screenshot-macos
 
-[![ci](https://github.com/zhaoyanbo1/dsh-screenshot-macos/actions/workflows/ci.yml/badge.svg)](https://github.com/zhaoyanbo1/dsh-screenshot-macos/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/dsh-screenshot-macos?color=4D6BFE)](https://www.npmjs.com/package/dsh-screenshot-macos)
 [![license](https://img.shields.io/badge/license-MIT-4D6BFE)](LICENSE)
+[![dsh](https://img.shields.io/badge/dsh-0.2.2--rc.3%2B-4D6BFE)](https://github.com/deepseek-ai/deepseek-harness)
+
+> 还没发布到 npm：请用 Git 地址（`github:zhaoyanbo1/dsh-screenshot-macos`）安装，或在 **插件 → 发现** 里添加本仓库的插件索引。只填包名会 404。
 
 [English](README.md) | 中文
 
@@ -22,37 +23,41 @@
 
 ## 安装
 
-要求：**macOS 14 或更新版本**、**DeepSeek Harness 0.2.2-rc.3 或更新版本**，以及 **Xcode 命令行工具**（或完整 Xcode），用于首次编译框选器：
+要求：**macOS 14 或更新版本**、**DeepSeek Harness 0.2.2-rc.3 或更新版本且带图形客户端**（按钮长在输入框工具行里，TUI 没有地方放），以及 **Xcode 命令行工具**（或完整 Xcode），用于首次编译框选器：
 
 ```sh
 xcode-select --install
 ```
 
-### 从「插件」页面安装（推荐）
+### 先选对 profile
+
+`dsh plugin --profile <名字>` 只是把包装进某个 DSH profile 目录。这个插件**还没发布到 npm**，下面每条命令都从 Git 仓库安装。按你实际在用的客户端选一行：
+
+| 你在用 | profile | 安装命令 |
+| --- | --- | --- |
+| **DSH 桌面版**（macOS 应用） | `desktop` | `dsh plugin --profile desktop add github:zhaoyanbo1/dsh-screenshot-macos` |
+| **dsh web**（浏览器） | `web` | `dsh plugin --profile web add github:zhaoyanbo1/dsh-screenshot-macos` |
+| **TUI**（终端里的 `dsh`） | — | 不支持：没有输入框工具行，按钮无处可放。 |
+
+插件市场页面只会印一个默认 profile——dsh.so 给的是 web 命令，dshsea 默认给的是 TUI 片段。两者都不是另一个插件，只是 profile 目录不同；TUI 没有输入框工具行，装上也出不来按钮。忽略 TUI 那段，按你实际在用的客户端选上表里那一行（macOS 桌面应用是 `desktop`）。
+
+### 从「插件」页面安装
 
 1. 打开侧边栏的 **插件**。
 2. 选择 **添加插件** → **安装第三方插件**。
-3. 输入 `dsh-screenshot-macos`，点 **安装**。
+3. 输入 `github:zhaoyanbo1/dsh-screenshot-macos`，点 **安装**。
 4. 如果页面提示需要重启，重启 DeepSeek Harness。
 5. 第一次截图时，按 macOS 提示给 DeepSeek Harness 授予 **屏幕录制** 权限。
 
 安装后组合包默认已启用。按钮没出现时，先确认 **插件 → 已安装** 里它处于开启状态，再重启一次。
 
-### 从命令行安装
+### 从插件市场安装
 
-```sh
-dsh plugin --profile desktop add dsh-screenshot-macos
-```
+本仓库自带一个 format-1 索引：`https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/market/index.json`。在 **插件 → 发现 → 添加索引源** 里填入它，之后在 Discover 里一键安装和更新。每个版本都从本仓库的固定提交安装，不需要 npm 账号。
 
-`dsh plugin` 只是把参数转发给 profile 里的 pnpm；装完后还要在 **插件** 页面启用这个组合包，然后重启。
+### 从本地克隆安装
 
-### 从 GitHub 安装
-
-```sh
-dsh plugin --profile desktop add git+https://github.com/zhaoyanbo1/dsh-screenshot-macos.git
-```
-
-也可以在 **添加插件 → 安装第三方插件** 里直接填本地克隆的目录路径（开发时用这种方式最方便，改完重启即生效）。
+在 **添加插件 → 安装第三方插件** 里填克隆目录的绝对路径即可；改完重启就生效，开发时最快。
 
 ## 使用
 
@@ -122,17 +127,17 @@ xcrun swiftc -O -parse-as-library -o /tmp/dsh-snip native/dsh-snip.swift \
 - 用 `DSH_SCREENSHOT_DEBUG=1` 启动 DSH 后，`POST /dsh-screenshot-macos/capture` 才接受 `debugRect`（`{x, y, width, height}`），跳过交互式框选。
 - 打开 Web 控制台后，`window.__dshScreenshot.run('hide' | 'keep')` 可以复跑一次截图，`.report()` 会把前端诊断写到宿主日志。
 
-CI 会在 `macos-26` 上编译 Swift 框选器，并在每次 push 时跑清单检查。
-
 ## 插件市场
 
 本仓库发布一个 format-1 的 DSH 插件索引：
 
 ```
-https://zhaoyanbo1.github.io/dsh-screenshot-macos/index.json
+https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/market/index.json
 ```
 
-在 **插件 → 发现 → 添加索引源** 里填入该地址，就能从 Discover 安装和更新。插件也已按社区 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 目录的要求整理好，等待收录。
+在 **插件 → 发现 → 添加索引源** 里填入该地址，就能从 Discover 安装和更新。每个版本都从本仓库的固定提交安装（`git+https://github.com/zhaoyanbo1/dsh-screenshot-macos.git#<sha>`），所以「发布」就是把代码推到 GitHub——不需要 npm 账号，也不需要 GitHub Pages。推完要作为版本 pin 的代码后运行 `node scripts/market-index.mjs`，并提交 `market/index.json`。
+
+插件也已按社区 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 目录的要求整理好，等待收录。
 
 ## 许可证
 
