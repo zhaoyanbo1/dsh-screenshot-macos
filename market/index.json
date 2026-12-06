@@ -59,7 +59,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/zhaoyanbo1/dsh-screenshot-macos",
-            "commit": "cd02de3599658dd6db571169e438a9fb13c3aadf"
+            "commit": "d7dbbd957c69671a323665cb2c947ffb1ef666d9"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.3 <0.3.0-0"
