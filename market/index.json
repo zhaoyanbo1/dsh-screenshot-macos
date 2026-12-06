@@ -31,7 +31,7 @@
         "en": "Adds a screenshot button to the composer tool row: drag-select any part of the screen and the image lands in the draft as an attachment. Two modes: hide this window while capturing, or keep it visible.",
         "zh": "在对话框工具行加入截图按钮：框选屏幕区域后，图片直接作为附件插入对话。支持「截屏时隐藏当前窗口」与「保持窗口可见」两种模式。"
       },
-      "icon": "./icon.svg",
+      "icon": "https://raw.githubusercontent.com/zhaoyanbo1/dsh-screenshot-macos/main/icon.svg",
       "author": "zhaoyanbo1",
       "homepage": "https://github.com/zhaoyanbo1/dsh-screenshot-macos#readme",
       "repository": {
@@ -55,9 +55,11 @@
       "versions": [
         {
           "version": "0.1.0",
-          "publishTimestamp": 1794966585,
+          "publishTimestamp": 1796539600,
           "source": {
-            "type": "npm"
+            "type": "git",
+            "url": "https://github.com/zhaoyanbo1/dsh-screenshot-macos",
+            "commit": "cd02de3599658dd6db571169e438a9fb13c3aadf"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.3 <0.3.0-0"
