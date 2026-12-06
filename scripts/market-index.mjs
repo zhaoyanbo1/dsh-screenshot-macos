@@ -31,14 +31,18 @@ const manifest = await readJson('package.json')
 const localeEn = await readJson('locale/en.json')
 const localeZh = await readJson('locale/zh.json')
 
-const timestamp = Number(process.env.MARKET_PUBLISH_TIMESTAMP ?? Math.floor(Date.now() / 1000))
-if (!Number.isInteger(timestamp) || timestamp <= 0) {
-  throw new Error(`MARKET_PUBLISH_TIMESTAMP must be a positive integer, got ${String(process.env.MARKET_PUBLISH_TIMESTAMP)}`)
-}
-
 const indexPath = path.join(root, 'market/index.json')
 const previous = existsSync(indexPath) ? JSON.parse(await readFile(indexPath, 'utf8')) : { plugins: [] }
 const previousPlugin = previous.plugins?.find((plugin) => plugin.name === manifest.name)
+const previousVersion = previousPlugin?.versions?.find((version) => version.version === manifest.version)
+
+// Reuse the recorded publish time so re-running for the same version is a no-op.
+const timestamp = Number(
+  process.env.MARKET_PUBLISH_TIMESTAMP ?? previousVersion?.publishTimestamp ?? Math.floor(Date.now() / 1000),
+)
+if (!Number.isInteger(timestamp) || timestamp <= 0) {
+  throw new Error(`MARKET_PUBLISH_TIMESTAMP must be a positive integer, got ${String(process.env.MARKET_PUBLISH_TIMESTAMP)}`)
+}
 
 /** Descending SemVer precedence, pre-release before its release. */
 function compareVersions(left, right) {
@@ -71,7 +75,12 @@ function compareVersions(left, right) {
 
 const repositoryUrl = manifest.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')
 const useNpm = process.argv.includes('--npm')
-const commit = process.env.MARKET_COMMIT ?? execSync('git rev-parse HEAD', { cwd: root, encoding: 'utf8' }).trim()
+const git = (args) => execSync(`git ${args}`, { cwd: root, encoding: 'utf8' }).trim()
+// A commit that only re-pins this index must not become the pin itself, or every
+// regeneration would chase its own tail with a new commit.
+const headSubject = git('log -1 --format=%s')
+const pinCommit = /^chore: market index/i.test(headSubject) ? git('rev-parse HEAD^') : git('rev-parse HEAD')
+const commit = process.env.MARKET_COMMIT ?? pinCommit
 if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error(`MARKET_COMMIT must be a full 40-hex commit, got ${commit}`)
 
 const current = {
