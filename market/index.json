@@ -54,6 +54,18 @@
       },
       "versions": [
         {
+          "version": "0.1.1",
+          "publishTimestamp": 1796611026,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhaoyanbo1/dsh-screenshot-macos",
+            "commit": "abdb527e8dc7bab30825944d2f4c94ee1835c649"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.3 <0.3.0-0"
+          }
+        },
+        {
           "version": "0.1.0",
           "publishTimestamp": 1796539600,
           "source": {
