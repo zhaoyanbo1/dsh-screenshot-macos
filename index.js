@@ -458,7 +458,7 @@ function createHandler({ logger }) {
           platform: process.platform,
           arch: process.arch,
           electron: typeof process.versions.electron === 'string',
-          buildTag: '0.1.0',
+          buildTag: '0.1.1',
           pid: process.pid,
           helper,
           cacheRoot: CACHE_ROOT,

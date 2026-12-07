@@ -37,7 +37,7 @@ window.__ModuleLoader__.load({
 
     /** Host 路由前缀（与页面同源，桌面端由 dsh-app:// 协议转发）。 */
     const ROUTE = '/dsh-screenshot-macos';
-    const CLIENT_VERSION = '0.1.0';
+    const CLIENT_VERSION = '0.1.1';
 
     /** 记住上次选用的模式。 */
     const MODE_KEY = 'dsh-screenshot-macos:mode';
@@ -724,7 +724,7 @@ window.__ModuleLoader__.load({
         Object.defineProperty(window, '__dshScreenshot', {
           configurable: true,
           value: {
-            version: '0.1.0',
+            version: '0.1.1',
             run: (mode) => launcher.run?.(mode === 'keep' ? 'keep' : 'hide'),
             mode: () => readMode(),
             report: reportDiag,
